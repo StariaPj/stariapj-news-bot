@@ -1,7 +1,18 @@
 {
-  "updated_at": 1795874340.066994,
+  "updated_at": 1795906040.395978,
   "retention_hours": 48,
   "newsletters": [
+    {
+      "id": "2026-11-29_0743",
+      "title_en": "StariaPj Travel Newsletter",
+      "title_ko": "StariaPj 관광 소식지",
+      "published_at": 1795905807.0,
+      "received_at": 1795906038.434309,
+      "files": {
+        "en": "StariaPj_Daily_Report_2026-11-29_0743_KST_en.pdf",
+        "ko": "StariaPj_Daily_Report_2026-11-29_0743_KST_ko.pdf"
+      }
+    },
     {
       "id": "2026-11-28_2255",
       "title_en": "StariaPj Travel Newsletter",

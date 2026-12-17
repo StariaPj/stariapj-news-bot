@@ -33,6 +33,14 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
+    - name: Restore last 24-hour public news cache
+      uses: actions/cache@v4
+      with:
+        path: .news-cache
+        key: stariapj-news-v1-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          stariapj-news-v1-
+
     - name: Run News Analysis & Drive Upload
       env:
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}

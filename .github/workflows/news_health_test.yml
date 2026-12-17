@@ -1,0 +1,34 @@
+name: News collection health test (no email)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'main.py'
+      - 'customer_newsletter.py'
+      - 'test_collection.py'
+      - '.github/workflows/news_health_test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  health-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Offline regression tests
+        run: python test_collection.py
+      - name: Live RSS smoke test (no email or Drive)
+        run: |
+          python - <<'PY'
+          from main import fetch_google_news_rss_realtime
+          for zone, query in [('ZA', 'South Africa travel'), ('KR', '한국 관광')]:
+              items, health = fetch_google_news_rss_realtime(query, zone)
+              print(zone, health)
+              if not health['ok']:
+                  raise SystemExit('Live RSS unavailable; no newsletter was sent')
+          PY

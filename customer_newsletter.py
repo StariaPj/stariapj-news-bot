@@ -90,7 +90,17 @@ def create_customer_pdf(data, language, translator=translate_headline):
     for key,en,ko in SECTIONS:
         story.append(Paragraph(ko if language=="ko" else en,section))
         entries=data.get(key,[])
-        if not entries:
+        health = data.get("collection_health", {}).get(key, {})
+        failures = sum(not region["ok"] for region in health.values())
+        if failures:
+            if failures == len(health):
+                notice = ("수집 실패: 최신 소식을 확인할 수 없습니다. 24시간 내 보존 자료만 표시합니다."
+                          if language == "ko" else "Collection failed: live news could not be verified. Only cached items from the last 24 hours are shown.")
+            else:
+                notice = ("일부 수집 실패: 확인된 소식만 표시합니다."
+                          if language == "ko" else "Partial collection failure: only available verified items are shown.")
+            story.append(Paragraph(notice, body))
+        elif not entries:
             story.append(Paragraph("새 소식이 없습니다." if language=="ko" else "No new headlines.",body))
         for index,item in enumerate(entries,1):
             original=item.get("display_title",item.get("title","")) if language=="ko" else item.get("title","")

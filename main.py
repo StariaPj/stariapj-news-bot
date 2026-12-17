@@ -1,4 +1,6 @@
 import io
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 import os
 import sys
 import json
@@ -411,6 +413,9 @@ def generate_html_email_body(data):
 """
 
     if data.get('shorts_top3'):
+        notice = collection_notice(data, "shorts")
+        if notice:
+            html_code += f'<div class="empty-text">• {html.escape(notice)}</div>'
         for idx, item in enumerate(data['shorts_top3'], 1):
             link_url = html.escape(item.get('link', '#'))
             disp_title = html.escape(item.get('display_title', item['title'])) # 👈 한글 번역 제목 사용
@@ -429,7 +434,7 @@ def generate_html_email_body(data):
             </div>
             """
     else:
-        html_code += '<div class="empty-text">• 최근 24시간 이내 수집된 소식지 내용 중 별도 추천할 파급 이슈가 없습니다.</div>'
+        html_code += f'<div class="empty-text">• {html.escape(shorts_empty_message(data))}</div>'
         
     html_code += '<hr style="border:0; height:1px; background:#E2E8F0; margin:15px 0;">'
 
@@ -449,6 +454,9 @@ def generate_html_email_body(data):
         
         items = data.get(key, [])
         if items:
+            notice = collection_notice(data, key)
+            if notice:
+                html_code += f'<div class="empty-text">• {html.escape(notice)}</div>'
             html_code += '<table class="item-table">'
             for idx, item in enumerate(items):
                 color = GRADIENT_COLORS[min(idx, len(GRADIENT_COLORS)-1)]
@@ -473,7 +481,7 @@ def generate_html_email_body(data):
                 """
             html_code += '</table>'
         else:
-            html_code += '<div class="empty-text">• 최근 24시간 이내 등록되거나 유효한 소식이 없습니다.</div>'
+            html_code += f'<div class="empty-text">• {html.escape(section_empty_message(data,key))}</div>'
             
     if data.get('yt_videos'):
         html_code += '<div class="sec-bar sec-bar-normal">▶️ [YouTube 24HR 바이럴 영상]</div>'
@@ -550,67 +558,94 @@ def send_email_with_pdf(pdf_bytes, report_data, recipients=None):
         print(f"❌ 이메일 발송 오류: {e}")
 
 def fetch_google_news_rss_realtime(query, lang_zone="KR", max_hours=24):
-    """Google News RSS 최신 24시간 항목 수집 및 원본 링크 변환 + 자동 한글 번역 및 국가 태그([ZA]/[KR]/[NO]) 생성"""
+    """Return entries AND source health; never silently treat an outage as an empty feed."""
+    import time
     realtime_query = f"{query} when:1d"
     encoded_query = urllib.parse.quote(realtime_query)
-    
     if lang_zone == "ZA":
         url = f"https://news.google.com/rss/search?q={encoded_query}&hl=en-ZA&gl=ZA&ceid=ZA:en"
+        market = "en-ZA"
     else:
         url = f"https://news.google.com/rss/search?q={encoded_query}&hl=ko&gl=KR&ceid=KR:ko"
-
-    entries = []
-    try:
-        response = requests.get(url, timeout=5)
-        if response.status_code == 200:
+        market = "ko-KR"
+    fallback = "https://www.bing.com/news/search?" + urllib.parse.urlencode(
+        {"q": query, "format": "rss", "mkt": market})
+    failures = []
+    for attempt, (source, endpoint) in enumerate(
+            [("Google", url), ("Google", url), ("Bing", fallback)]):
+        if attempt == 1:
+            time.sleep(2)
+        try:
+            response = requests.get(endpoint, timeout=(5, 15),
+                headers={"User-Agent": "StariaPj-NewsBot/1.1", "Accept": "application/rss+xml, application/xml, text/xml"})
+            response.raise_for_status()
             feed = feedparser.parse(response.content)
+            if not getattr(feed, "version", "") or getattr(feed, "bozo", False):
+                raise ValueError("Invalid RSS response")
             now_utc = datetime.now(timezone.utc)
             cutoff_dt = now_utc - timedelta(hours=max_hours)
-            
+            entries = []
+            undated = 0
             for entry in feed.entries:
-                raw_title = getattr(entry, 'title', '')
-                
+                raw_title = getattr(entry, "title", "")
                 if is_banned_title(raw_title):
                     continue
-                
                 pub_dt = None
-                if hasattr(entry, 'published_parsed') and entry.published_parsed:
+                if getattr(entry, "published_parsed", None):
                     pub_dt = datetime(*entry.published_parsed[:6], tzinfo=timezone.utc)
-                elif hasattr(entry, 'published') and entry.published:
+                elif getattr(entry, "published", None):
                     try:
                         pub_dt = email.utils.parsedate_to_datetime(entry.published)
-                    except Exception:
-                        pub_dt = None
-                
-                if not pub_dt or pub_dt < cutoff_dt:
+                    except (TypeError, ValueError, OverflowError):
+                        pass
+                if not pub_dt or pub_dt.tzinfo is None:
+                    undated += 1
                     continue
-                
-                raw_link = getattr(entry, 'link', '')
+                if not cutoff_dt <= pub_dt <= now_utc:
+                    continue
+                raw_link = getattr(entry, "link", "")
                 clean_link = decode_google_news_url(raw_link, raw_title)
-                
                 if is_banned_domain(clean_link):
                     continue
-                
-                # 1. 헤드라인 자동 한글 번역
                 title_ko = translate_to_korean(raw_title)
-                
-                # 2. 국가 태그 산출 ([ZA], [KR], [NO])
                 country_tag = detect_country_tag(raw_title, title_ko, lang_zone)
-                
-                # 3. 최종표기 제목 생성 ([태그] 한글제목)
-                display_title = format_display_title(country_tag, title_ko)
-                
-                entries.append({
-                    'title': raw_title,
-                    'title_ko': title_ko,
-                    'country_tag': country_tag,
-                    'display_title': display_title,
-                    'link': clean_link,
-                    'pub_ts': pub_dt.timestamp()
-                })
-    except Exception as e:
-        print(f"⚠️ RSS 수집 경고 ({query}, zone={lang_zone}): {e}")
-    return entries
+                entries.append({"title": raw_title, "title_ko": title_ko,
+                    "country_tag": country_tag, "display_title": format_display_title(country_tag, title_ko),
+                    "link": clean_link, "pub_ts": pub_dt.timestamp()})
+            if undated and not entries:
+                raise ValueError("RSS publication dates unavailable")
+            print(f"RSS {lang_zone} {source}: raw={len(feed.entries)} valid={len(entries)} undated={undated}")
+            return entries, {"ok": True, "source": source, "count": len(entries), "failures": failures}
+        except Exception as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            reason = f"{source}: {type(exc).__name__}" + (f" HTTP {status}" if status else "")
+            failures.append(reason)
+            print(f"RSS {lang_zone}: {reason}")
+    return [], {"ok": False, "source": None, "count": 0, "failures": failures}
+
+
+def collection_notice(data, key):
+    health = data.get("collection_health", {})
+    states = list(health.values()) if key == "shorts" else [health.get(key)]
+    states = [s for s in states if s is not None]
+    if not states:
+        return ""
+    failed = sum(not region["ok"] for section in states for region in section.values())
+    total = sum(len(section) for section in states)
+    if failed:
+        if failed == total:
+            return "수집 실패: 뉴스 서버 응답 오류로 최신 소식을 확인할 수 없습니다. 기존 24시간 내 보존 자료가 있을 경우 함께 표시합니다."
+        return "일부 수집 실패: 정상 수집 및 기존 24시간 내 보존 자료만 표시합니다."
+    return ""
+
+
+def section_empty_message(data, key):
+    return collection_notice(data, key) or "최근 24시간 이내 등록되거나 유효한 소식이 없습니다."
+
+
+def shorts_empty_message(data):
+    return collection_notice(data, "shorts") or "최근 24시간 이내 수집된 소식지 내용 중 별도 추천할 파급 이슈가 없습니다."
+
 
 def fetch_youtube_buzz(query, youtube_api_key):
     """YouTube Data API를 활용한 최근 24시간 반응 수집"""
@@ -649,7 +684,7 @@ def merge_and_filter_entries(new_entries, cached_entries, max_hours=24, limit=10
         raw_title = c.get('title', '')
         if is_banned_title(raw_title):
             continue
-        if c.get('pub_ts', 0) >= cutoff_ts:
+        if cutoff_ts <= c.get('pub_ts', 0) <= now_ts:
             clean_raw = clean_source_signature(raw_title)
             t_ko = c.get('title_ko', '')
             clean_ko = clean_source_signature(t_ko) if t_ko else ''
@@ -670,7 +705,7 @@ def merge_and_filter_entries(new_entries, cached_entries, max_hours=24, limit=10
         raw_title = n.get('title', '')
         if is_banned_title(raw_title):
             continue
-        if n.get('pub_ts', 0) >= cutoff_ts:
+        if cutoff_ts <= n.get('pub_ts', 0) <= now_ts:
             clean_raw = clean_source_signature(raw_title)
             t_ko = n.get('title_ko', '')
             clean_ko = clean_source_signature(t_ko) if t_ko else ''
@@ -779,6 +814,15 @@ def generate_report_data(service, folder_id):
     time_str = now_kst.strftime("%Y-%m-%d_%H%M")
 
     old_cache = load_gdrive_cache(service, folder_id)
+    local_cache_file = Path(".news-cache/latest.json")
+    try:
+        local_cache = json.loads(local_cache_file.read_text(encoding="utf-8"))
+        if isinstance(local_cache, dict):
+            for key, items in local_cache.items():
+                if isinstance(items, list):
+                    old_cache[key] = old_cache.get(key, []) + items
+    except (OSError, ValueError):
+        pass
     new_cache = {}
 
     queries_kr = {
@@ -806,9 +850,16 @@ def generate_report_data(service, folder_id):
         'now_kst_str': now_kst.strftime('%Y-%m-%d %H:%M:%S')
     }
 
+    report_data["collection_health"] = {}
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        jobs = {(key, zone): executor.submit(fetch_google_news_rss_realtime, query, zone)
+                for zone, queries in (("KR", queries_kr), ("ZA", queries_za))
+                for key, query in queries.items()}
+        results = {key: job.result() for key, job in jobs.items()}
     for key in queries_kr.keys():
-        raw_kr = fetch_google_news_rss_realtime(queries_kr[key], lang_zone="KR")
-        raw_za = fetch_google_news_rss_realtime(queries_za[key], lang_zone="ZA")
+        raw_kr, health_kr = results[(key, "KR")]
+        raw_za, health_za = results[(key, "ZA")]
+        report_data["collection_health"][key] = {"KR": health_kr, "ZA": health_za}
         raw_entries = raw_kr + raw_za
         
         cached_entries = old_cache.get(key, [])
@@ -822,6 +873,12 @@ def generate_report_data(service, folder_id):
 
     report_data['shorts_top3'] = select_top_shorts_topics(report_data)
     report_data['new_cache'] = new_cache
+    try:
+        local_cache_file.parent.mkdir(exist_ok=True)
+        local_cache_file.write_text(json.dumps(new_cache, ensure_ascii=False), encoding="utf-8")
+    except OSError as exc:
+        print(f"Local news cache write failed: {type(exc).__name__}")
+    print("Collection health:", json.dumps(report_data["collection_health"], ensure_ascii=False))
 
     return report_data
 
@@ -885,6 +942,9 @@ def create_pdf_bytes(data):
     story.append(Spacer(1, 6))
 
     if data['shorts_top3']:
+        notice = collection_notice(data, "shorts")
+        if notice:
+            story.append(Paragraph("• " + clean_text(notice), empty_style))
         for idx, item in enumerate(data['shorts_top3'], 1):
             clean_t = clean_text(item.get('display_title', item['title']))
             clean_r = clean_text(item['reason'])
@@ -915,7 +975,7 @@ def create_pdf_bytes(data):
             story.append(card_table)
             story.append(Spacer(1, 6))
     else:
-        empty_p = Paragraph("• 최근 24시간 이내 수집된 소식지 내용 중 별도 추천할 파급 이슈가 없습니다.", empty_style)
+        empty_p = Paragraph("• " + clean_text(shorts_empty_message(data)), empty_style)
         story.append(empty_p)
         
     story.append(Spacer(1, 8))
@@ -956,6 +1016,9 @@ def create_pdf_bytes(data):
         story.append(Spacer(1, 4))
         items = data.get(key, [])
         if items:
+            notice = collection_notice(data, key)
+            if notice:
+                story.append(Paragraph("• " + clean_text(notice), empty_style))
             table_rows = []
             for idx, item in enumerate(items):
                 color_hex = GRADIENT_COLORS[min(idx, len(GRADIENT_COLORS)-1)]
@@ -998,7 +1061,7 @@ def create_pdf_bytes(data):
             ]))
             story.append(sec_table)
         else:
-            story.append(Paragraph("• 최근 24시간 이내 등록되거나 유효한 소식이 없습니다.", empty_style))
+            story.append(Paragraph("• " + clean_text(section_empty_message(data,key)), empty_style))
         story.append(Spacer(1, 6))
 
     if data.get('yt_videos'):

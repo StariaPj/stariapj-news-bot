@@ -1,13 +1,21 @@
 {
-  "updated_at": 1797627845.178341,
+  "updated_at": 1797676203.421879,
   "top5": [
     {
       "title_ko": "산길 너머: BMA, Sani Pass에서 국경 보안, 지역 협력 및 관광 강화 - 남아프리카 정부 통신사",
-      "summary_ko": "산길 너머: BMA는 Sani Pass에서 국경 보안, 지역 협력 및 관광을 강화합니다. South African Government News Agency",
+      "summary_ko": "산길 너머: BMA, Sani Pass에서 국경 보안, 지역 협력 및 관광 강화 South African Government News Agency",
       "source": "South African Government News Agency",
       "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOQlJWTGxrUXl5UzNPYXJ1UUQ2YkJTSmJxSlJnM2dNNGpTTkZOeUNVcW1McWtxTnJKNWE5QVlGakk3WEhveF92UFVxb1pwWDFoUDFmVDJyUTZWM1pyakRKcVlDSWRXRnp2YmZRVDBsYnRYa3l1R1dPbkxXeUw5aU41X2p6QndBdXhxVFhhLTNmWW1oemwybTNiUFFvb09EUk02MGJHcFhKUDMyejVUV2pybVlpOV82d1VjeWUwYXNaY01laEE?oc=5",
       "published_at": 1797599667.0,
       "region": "ZA"
+    },
+    {
+      "title_ko": "가나, 한국과 일반 여권 소지자를 위한 무비자 여행 계약 추진 - Modern Ghana",
+      "summary_ko": "가나, 한국모던가나와 일반여권 소지자를 대상으로 무비자 여행 계약 추진",
+      "source": "Modern Ghana",
+      "source_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNY1o3UGRTYm5UQ2xlTzZQM3RqaklldFRQTkw1RTVMVWh3X2xoU2d0VDFwX0k5WkV0ekVBazdPRWFmQlFDWHFjbUNDc0dmTVE3QnA2a1U5c2xtN2pGcVJQV1JqSFpkUzd3RHYyUlBPNmk3YndjWFNSenpaVkVRUUlMRVBBQTRxY2xpWmdBa1d5a0pKQVN4TlRWZllB0gGYAUFVX3lxTE55ZFI3ekNQNm5LdXdsUUdybkd6bDJLYmlLbk5HLXhEUUszOXlXWUpwMjNBNEZRT1lubnJCTzNMRndvSnB1Mk10UUJEU3A1Z0ctdm5jYlhFV19EemZBa0ppdVU2NUdrcV84Z1FpbWRPNDhNdEJqTHNZQkZnbHZ6MWlXM1gyODBBQS1nNThxTWRpNDdGMC0tajl0?oc=5",
+      "published_at": 1797522360.0,
+      "region": "KR"
     },
     {
       "title_ko": "중국, 한국과의 여행·무역 급증에 비자수수료 25% 인하 연장 - 글로벌타임스",
@@ -18,23 +26,15 @@
       "region": "KR"
     },
     {
-      "title_ko": "한국관광대상 수상작 10곳, 해변·불꽃놀이 등 - Korea.net",
-      "summary_ko": "한국관광대상 수상작 10곳, 해변·불꽃놀이 등 코리아넷",
-      "source": "Korea.net",
-      "source_url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1hSEFXRl90OVBJZDgzQ0ladEpqQnotVlFkMXpUWFZldU1lRDlrVXBsQVgtcERCNkNhUWlFeFJmSGRmSFNlWmozeTVpUDQxaVFtWnlhRTVnODRTRXpaSlM1YmFDTGp1TzdGVUhfdzl2SEJKdw?oc=5",
-      "published_at": 1797500078.0,
-      "region": "KR"
-    },
-    {
-      "title_ko": "에티오피아항공, 더반행 직항편 재개로 에티오피아-남아프리카 연결성 강화 - ENA",
-      "summary_ko": "에티오피아항공, 더반행 직항편 재개로 에티오피아-남아프리카 연결성 강화 ENA Korean",
+      "title_ko": "에티오피아항공, 더반행 직항편 재개로 에티오피아-남아프리카 연결 강화 - ENA",
+      "summary_ko": "에티오피아항공, 더반행 직항편 재개로 에티오피아-남아프리카 연결 강화 ENA",
       "source": "ENA English",
       "source_url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5PYXV5UjZiMUdyY2JSZ1FXMFZBVWJqSUNaREN3UVUzcWFrUzBOYmhVTmtHbWE4cWxibVlySXF3QndFeWI0bVN5Umx3dVo1a3A3MXpN?oc=5",
       "published_at": 1797448128.0,
       "region": "ZA"
     },
     {
-      "title_ko": "미국 대사관, 남아프리카 공화국에 거주하는 미국인에 대한 음주 여행 경고 발령 - 여행 시장 보고서",
+      "title_ko": "미국 대사관, 남아프리카공화국에 거주하는 미국인에 대한 음주 여행 경고 발령 - 여행 시장 보고서",
       "summary_ko": "미국 대사관, 남아프리카 여행 시장 보고서에 거주하는 미국인에 대한 음주 여행 경고 발령",
       "source": "Travel Market Report",
       "source_url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNcDdWaElhNEdkQU8xQklYUTZKcThESFA3MjNCVlFuOHM1OFhMNE1COWZFc0tQVzlMNG5peG1iZm11dHNuTHpRd3g0b0IzRnF5c3o5ODd0djdiSnB0YVdQc1VvTkNKYjE3bURhSHJOZlpXRFNyNEVISHRSQ08xZk5fODA3NzAtSDdOOVZ4dGlYM3Q0MXFOTUo2R3RCWm5aUERLOWEzWEhZeUloYkkzY3VmanBOcE1KZlZsNTRWdUllbXBEZDk0bVNUQVk1OHBNMWM?oc=5",
@@ -42,7 +42,7 @@
       "region": "ZA"
     },
     {
-      "title_ko": "제주비자 면제 불법취업 외국인 708명 적발 - 서울경제",
+      "title_ko": "제주비자면제 불법취업 외국인 708명 적발 - 서울경제",
       "summary_ko": "제주비자면제 외국인 불법근로자 708명 적발 서울경제",
       "source": "Seoul Economic Daily",
       "source_url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOdUJvcHN4VGU4Wi1BQ0s1QTJ0OTcyT2UySW1hM293WUpkbFY5dTg3bUtjNVkxV1REZF9iWnlhcTE3RGx6RExTNndhaGdnWGx0NFloeHBValdIZGFjU0x5UWhUUjJ0ekNDamNQTS1IUlJ1a2FxYTZyWW8xaHRQdXB6NkhoM0ZqSnhHQUkwRkdTalFoM3pTa2J1QnBycDNnWEQ2S25v?oc=5",

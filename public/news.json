@@ -1,7 +1,18 @@
 {
-  "updated_at": 1798114236.350956,
+  "updated_at": 1798149415.036649,
   "retention_hours": 48,
   "newsletters": [
+    {
+      "id": "2026-12-25_0656",
+      "title_en": "StariaPj Travel Newsletter",
+      "title_ko": "StariaPj 관광 소식지",
+      "published_at": 1798149384.0,
+      "received_at": 1798149413.181706,
+      "files": {
+        "en": "StariaPj_Daily_Report_2026-12-25_0656_KST_en.pdf",
+        "ko": "StariaPj_Daily_Report_2026-12-25_0656_KST_ko.pdf"
+      }
+    },
     {
       "id": "2026-12-24_2109",
       "title_en": "StariaPj Travel Newsletter",
@@ -33,17 +44,6 @@
       "files": {
         "en": "StariaPj_Daily_Report_2026-12-23_2100_KST_en.pdf",
         "ko": "StariaPj_Daily_Report_2026-12-23_2100_KST_ko.pdf"
-      }
-    },
-    {
-      "id": "2026-12-23_0651",
-      "title_en": "StariaPj Travel Newsletter",
-      "title_ko": "StariaPj 관광 소식지",
-      "published_at": 1797976313.0,
-      "received_at": 1797976423.807512,
-      "files": {
-        "en": "StariaPj_Daily_Report_2026-12-23_0651_KST_en.pdf",
-        "ko": "StariaPj_Daily_Report_2026-12-23_0651_KST_ko.pdf"
       }
     }
   ]
